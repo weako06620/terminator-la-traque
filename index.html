@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TERMINATOR — La Traque de Sarah Connor</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #ff1a1a;
+  --red-dark: #cc0000;
+  --red-glow: rgba(255, 26, 26, 0.4);
+  --chrome: #c0c0c0;
+  --chrome-dark: #808080;
+  --bg-dark: #0a0a0c;
+  --bg-panel: #111114;
+  --bg-card: #1a1a1f;
+  --text: #d0d0d5;
+  --text-dim: #888890;
+  --blue-hud: #00aaff;
+  --blue-dim: rgba(0,170,255,0.2);
+  --danger: #ff3333;
+  --success: #33ff66;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-dark);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SCANLINES OVERLAY */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* TITLE SCREEN */
+#title-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+#title-screen::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,26,26,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 30% 70%, rgba(0,100,255,0.04) 0%, transparent 50%);
+  animation: pulse-bg 8s ease-in-out infinite;
+}
+
+@keyframes pulse-bg {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.skull-icon {
+  width: 120px; height: 120px;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.skull-icon svg { width: 100%; height: 100%; }
+
+.title-main {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.2rem, 7vw, 4.5rem);
+  font-weight: 900;
+  color: var(--chrome);
+  text-transform: uppercase;
+  letter-spacing: 8px;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 30px var(--red-glow), 0 0 60px rgba(255,26,26,0.2);
+  line-height: 1.1;
+}
+
+.title-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: clamp(0.8rem, 2.5vw, 1.1rem);
+  color: var(--red);
+  letter-spacing: 6px;
+  margin-top: 12px;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+}
+
+.title-tagline {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  color: var(--text-dim);
+  margin-top: 30px;
+  max-width: 500px;
+  line-height: 1.6;
+  position: relative;
+  z-index: 1;
+  font-weight: 300;
+}
+
+.title-date {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--red);
+  margin-top: 25px;
+  opacity: 0.7;
+  position: relative;
+  z-index: 1;
+}
+
+.btn-start {
+  margin-top: 40px;
+  padding: 16px 50px;
+  background: transparent;
+  border: 2px solid var(--red);
+  color: var(--red);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s;
+}
+
+.btn-start:hover {
+  background: var(--red);
+  color: #000;
+  box-shadow: 0 0 30px var(--red-glow);
+}
+
+/* HUD */
+#hud {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: linear-gradient(180deg, rgba(10,10,12,0.97) 0%, rgba(10,10,12,0.85) 100%);
+  backdrop-filter: blur(10px);
+  padding: 8px 15px;
+  z-index: 100;
+  border-bottom: 1px solid rgba(255,26,26,0.3);
+}
+
+.hud-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 800px;
+  margin: 0 auto;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+}
+
+.hud-label {
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.hud-val {
+  color: var(--red);
+  font-weight: bold;
+  min-width: 20px;
+  text-align: center;
+}
+
+.hud-val.health { color: var(--success); }
+.hud-val.health.low { color: #ffaa00; }
+.hud-val.health.critical { color: var(--danger); animation: blink 0.5s infinite; }
+
+.hud-bar {
+  width: 60px; height: 6px;
+  background: #222;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s, background 0.5s;
+}
+
+.hud-chapter {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  color: var(--chrome-dark);
+  letter-spacing: 2px;
+}
+
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+/* GAME CONTAINER */
+#game-container {
+  display: none;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 70px 20px 40px;
+}
+
+/* CHAPTER */
+.chapter-header {
+  text-align: center;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255,26,26,0.2);
+}
+
+.chapter-number {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--red);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.chapter-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  font-weight: 700;
+  color: var(--chrome);
+  margin-top: 8px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.chapter-text {
+  font-size: 1.05rem;
+  line-height: 1.85;
+  color: var(--text);
+  font-weight: 300;
+}
+
+.chapter-text p {
+  margin-bottom: 16px;
+  text-align: justify;
+}
+
+.chapter-text .emphasis {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.chapter-text .whisper {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.chapter-text .system {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--blue-hud);
+  font-size: 0.9rem;
+  background: var(--blue-dim);
+  padding: 8px 12px;
+  border-left: 3px solid var(--blue-hud);
+  margin: 15px 0;
+  display: block;
+}
+
+/* TERMINATOR VISION */
+.t-vision {
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--red);
+  font-size: 0.85rem;
+  background: rgba(255,26,26,0.05);
+  border: 1px solid rgba(255,26,26,0.2);
+  padding: 12px 15px;
+  margin: 15px 0;
+  position: relative;
+}
+
+.t-vision::before {
+  content: '◉ T-800 SCAN';
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  margin-bottom: 8px;
+  opacity: 0.6;
+}
+
+/* CHOICES */
+.choices-container {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice-btn {
+  display: block;
+  width: 100%;
+  padding: 16px 20px;
+  background: rgba(255,26,26,0.05);
+  border: 1px solid rgba(255,26,26,0.25);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  line-height: 1.4;
+}
+
+.choice-btn::before {
+  content: '▸';
+  color: var(--red);
+  margin-right: 10px;
+  transition: transform 0.25s;
+  display: inline-block;
+}
+
+.choice-btn:hover {
+  background: rgba(255,26,26,0.12);
+  border-color: var(--red);
+  padding-left: 28px;
+  color: #fff;
+}
+
+.choice-btn:hover::before {
+  transform: translateX(4px);
+}
+
+.choice-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.choice-btn:disabled:hover {
+  background: rgba(255,26,26,0.05);
+  border-color: rgba(255,26,26,0.25);
+  padding-left: 20px;
+  color: var(--text);
+}
+
+/* COMBAT */
+.combat-zone {
+  background: rgba(255,26,26,0.03);
+  border: 1px solid rgba(255,26,26,0.2);
+  padding: 20px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+.combat-title {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--red);
+  font-size: 0.9rem;
+  letter-spacing: 4px;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+}
+
+.combat-info {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 15px;
+  line-height: 1.6;
+}
+
+.combat-enemy {
+  color: var(--red);
+  font-weight: bold;
+}
+
+.btn-combat {
+  padding: 12px 30px;
+  background: var(--red-dark);
+  border: none;
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+}
+
+.btn-combat:hover {
+  background: var(--red);
+  box-shadow: 0 0 20px var(--red-glow);
+}
+
+.combat-log {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-top: 12px;
+  min-height: 24px;
+  line-height: 1.5;
+}
+
+.combat-log .hit { color: var(--red); }
+.combat-log .dodge { color: var(--blue-hud); }
+.combat-log .crit { color: #ff6600; font-weight: bold; }
+
+/* ITEM FOUND */
+.item-found {
+  background: rgba(0,170,255,0.05);
+  border: 1px solid rgba(0,170,255,0.3);
+  padding: 12px 16px;
+  margin: 15px 0;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--blue-hud);
+}
+
+.item-found::before {
+  content: '+ ';
+  color: var(--success);
+}
+
+/* INVENTORY PANEL */
+#inventory-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px; height: 50px;
+  background: var(--bg-panel);
+  border: 1px solid rgba(255,26,26,0.3);
+  border-radius: 50%;
+  color: var(--red);
+  font-size: 1.3rem;
+  cursor: pointer;
+  z-index: 90;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+#inventory-btn:hover {
+  border-color: var(--red);
+  box-shadow: 0 0 15px var(--red-glow);
+}
+
+.inv-count {
+  position: absolute;
+  top: -4px; right: -4px;
+  background: var(--red);
+  color: #000;
+  font-size: 0.65rem;
+  font-weight: bold;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+#inventory-panel {
+  display: none;
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 280px;
+  max-height: 400px;
+  background: var(--bg-panel);
+  border: 1px solid rgba(255,26,26,0.3);
+  z-index: 90;
+  overflow-y: auto;
+  padding: 15px;
+}
+
+.inv-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  color: var(--chrome);
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.inv-item {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.85rem;
+}
+
+.inv-item-name {
+  color: var(--blue-hud);
+  font-weight: 600;
+}
+
+.inv-item-desc {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  margin-top: 3px;
+}
+
+/* DICE */
+.dice-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+}
+
+.dice {
+  width: 50px; height: 50px;
+  background: var(--bg-card);
+  border: 2px solid var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.5rem;
+  color: var(--red);
+  margin: 0 5px;
+  transition: transform 0.1s;
+}
+
+.dice.rolling {
+  animation: dice-roll 0.1s infinite;
+}
+
+@keyframes dice-roll {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(10deg) scale(1.05); }
+  50% { transform: rotate(-5deg) scale(0.95); }
+  75% { transform: rotate(8deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+/* DEATH / END SCREEN */
+.end-screen {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.end-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: 5px;
+  margin-bottom: 15px;
+}
+
+.end-title.death { color: var(--red); }
+.end-title.victory { color: var(--success); }
+
+.end-text {
+  font-size: 1.05rem;
+  color: var(--text-dim);
+  line-height: 1.8;
+  max-width: 600px;
+  margin: 0 auto 30px;
+}
+
+.btn-restart {
+  padding: 14px 40px;
+  background: transparent;
+  border: 2px solid var(--chrome-dark);
+  color: var(--chrome);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+}
+
+.btn-restart:hover {
+  border-color: var(--red);
+  color: var(--red);
+  box-shadow: 0 0 20px var(--red-glow);
+}
+
+/* FADE ANIMATIONS */
+.fade-in {
+  animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .hud-content { gap: 4px; }
+  .hud-stat { gap: 3px; }
+  .hud-label { font-size: 0.6rem; }
+  .hud-bar { width: 40px; }
+  #game-container { padding: 65px 15px 30px; }
+  .choice-btn { padding: 14px 15px; font-size: 0.95rem; }
+}
+
+/* GLITCH */
+.glitch {
+  animation: glitch 0.3s steps(2) 1;
+}
+
+@keyframes glitch {
+  0% { text-shadow: 2px 0 var(--red), -2px 0 var(--blue-hud); }
+  25% { text-shadow: -2px 2px var(--red), 2px -2px var(--blue-hud); }
+  50% { text-shadow: 2px -2px var(--red), -2px 2px var(--blue-hud); }
+  75% { text-shadow: -2px 0 var(--red), 2px 0 var(--blue-hud); }
+  100% { text-shadow: none; }
+}
+
+/* SCROLL */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--red-dark); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen">
+  <div class="skull-icon">
+    <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Skull / Endoskeleton face -->
+      <ellipse cx="60" cy="52" rx="38" ry="42" stroke="#c0c0c0" stroke-width="1.5" fill="none" opacity="0.4"/>
+      <!-- Eyes -->
+      <circle cx="44" cy="44" r="10" fill="#ff1a1a" opacity="0.9">
+        <animate attributeName="opacity" values="0.9;0.4;0.9" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="76" cy="44" r="10" fill="#ff1a1a" opacity="0.9">
+        <animate attributeName="opacity" values="0.9;0.4;0.9" dur="3s" repeatCount="indefinite" begin="0.1s"/>
+      </circle>
+      <circle cx="44" cy="44" r="4" fill="#fff" opacity="0.5"/>
+      <circle cx="76" cy="44" r="4" fill="#fff" opacity="0.5"/>
+      <!-- Nose -->
+      <path d="M55 60 L60 70 L65 60 Z" stroke="#808080" stroke-width="1" fill="none" opacity="0.5"/>
+      <!-- Teeth -->
+      <line x1="40" y1="80" x2="80" y2="80" stroke="#808080" stroke-width="1" opacity="0.5"/>
+      <line x1="45" y1="76" x2="45" y2="84" stroke="#808080" stroke-width="0.8" opacity="0.4"/>
+      <line x1="52" y1="76" x2="52" y2="84" stroke="#808080" stroke-width="0.8" opacity="0.4"/>
+      <line x1="59" y1="76" x2="59" y2="84" stroke="#808080" stroke-width="0.8" opacity="0.4"/>
+      <line x1="66" y1="76" x2="66" y2="84" stroke="#808080" stroke-width="0.8" opacity="0.4"/>
+      <line x1="73" y1="76" x2="73" y2="84" stroke="#808080" stroke-width="0.8" opacity="0.4"/>
+      <!-- Chrome lines -->
+      <path d="M22 50 Q20 30 35 15" stroke="#808080" stroke-width="0.8" fill="none" opacity="0.3"/>
+      <path d="M98 50 Q100 30 85 15" stroke="#808080" stroke-width="0.8" fill="none" opacity="0.3"/>
+    </svg>
+  </div>
+  <div class="title-main">TERMINATOR</div>
+  <div class="title-sub">La Traque de Sarah Connor</div>
+  <div class="title-tagline">
+    Los Angeles, 1984. Une machine à tuer implacable a été envoyée du futur pour éliminer Sarah Connor. 
+    Vous êtes son seul espoir de survie. Protégez-la. Fuyez. Ou mourez.
+  </div>
+  <div class="title-date">// SKYNET MILITARY SYSTEMS — TEMPORAL DISPLACEMENT: ACTIVE //</div>
+  <button class="btn-start" onclick="startGame()">COMMENCER</button>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-content">
+    <div class="hud-stat">
+      <span class="hud-label">PV</span>
+      <span class="hud-val health" id="hud-hp">20</span>
+      <div class="hud-bar"><div class="hud-bar-fill" id="hud-hp-bar" style="width:100%;background:var(--success)"></div></div>
+    </div>
+    <div class="hud-stat">
+      <span class="hud-label">CBT</span>
+      <span class="hud-val" id="hud-combat">8</span>
+    </div>
+    <div class="hud-stat">
+      <span class="hud-label">AGI</span>
+      <span class="hud-val" id="hud-agility">7</span>
+    </div>
+    <div class="hud-stat">
+      <span class="hud-label">Sarah</span>
+      <span class="hud-val health" id="hud-sarah">OK</span>
+    </div>
+    <div class="hud-chapter" id="hud-chapter">CH.01</div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-container"></div>
+
+<!-- INVENTORY BTN -->
+<button id="inventory-btn" onclick="toggleInventory()">
+  🎒
+  <span class="inv-count" id="inv-count">0</span>
+</button>
+
+<!-- INVENTORY PANEL -->
+<div id="inventory-panel">
+  <div class="inv-title">Inventaire</div>
+  <div id="inv-list"></div>
+</div>
+
+<script>
+// ============================================================
+// GAME STATE
+// ============================================================
+let state = {};
+
+function initState() {
+  state = {
+    hp: 20,
+    maxHp: 20,
+    combat: 8,
+    agility: 7,
+    sarahAlive: true,
+    sarahTrust: 3,
+    chapter: 0,
+    items: [],
+    flags: {},
+    kills: 0
+  };
+}
+
+// ============================================================
+// ITEMS DATABASE
+// ============================================================
+const ITEMS = {
+  revolver: { name: "Revolver .38", desc: "6 coups. Combat +2", combat: 2 },
+  shotgun: { name: "Fusil à pompe", desc: "Puissance brute. Combat +4", combat: 4 },
+  pipe_bomb: { name: "Bombe artisanale", desc: "Explosif improvisé. Usage unique", combat: 0, usable: true },
+  pipe_bomb2: { name: "Bombe artisanale ×2", desc: "Deux charges. Usage unique", combat: 0, usable: true },
+  car_keys: { name: "Clés de voiture", desc: "Véhicule volé dans le parking", combat: 0 },
+  first_aid: { name: "Kit médical", desc: "Restaure 6 PV. Usage unique", heal: 6, usable: true },
+  thermite: { name: "Thermite", desc: "Peut faire fondre du métal. Usage unique", combat: 0, usable: true },
+  photo_sarah: { name: "Photo de Sarah", desc: "Polaroid du futur. Un rappel de la mission.", combat: 0 },
+  trench_coat: { name: "Trench-coat", desc: "Dissimule vos armes", combat: 0 },
+  dynamite: { name: "Dynamite", desc: "Trouvée dans l'entrepôt. Dévastatrice.", combat: 6, usable: true }
+};
+
+// ============================================================
+// UTILITY
+// ============================================================
+function d6() { return Math.floor(Math.random() * 6) + 1; }
+function d10() { return Math.floor(Math.random() * 10) + 1; }
+
+function rollDice(n) {
+  let total = 0;
+  for (let i = 0; i < n; i++) total += d6();
+  return total;
+}
+
+function addItem(id) {
+  if (!state.items.includes(id) || id.includes('bomb') || id.includes('first_aid')) {
+    state.items.push(id);
+    updateInventory();
+  }
+}
+
+function hasItem(id) { return state.items.includes(id); }
+
+function removeItem(id) {
+  const idx = state.items.indexOf(id);
+  if (idx > -1) { state.items.splice(idx, 1); updateInventory(); }
+}
+
+function getCombatBonus() {
+  let bonus = 0;
+  state.items.forEach(id => {
+    if (ITEMS[id] && ITEMS[id].combat) bonus = Math.max(bonus, ITEMS[id].combat);
+  });
+  return bonus;
+}
+
+function takeDamage(n) {
+  state.hp = Math.max(0, state.hp - n);
+  updateHud();
+}
+
+function heal(n) {
+  state.hp = Math.min(state.maxHp, state.hp + n);
+  updateHud();
+}
+
+// ============================================================
+// UI UPDATES
+// ============================================================
+function updateHud() {
+  const hpEl = document.getElementById('hud-hp');
+  const barEl = document.getElementById('hud-hp-bar');
+  const pct = (state.hp / state.maxHp) * 100;
+  hpEl.textContent = state.hp;
+  barEl.style.width = pct + '%';
+  
+  hpEl.classList.remove('low', 'critical');
+  if (pct <= 25) { hpEl.classList.add('critical'); barEl.style.background = 'var(--danger)'; }
+  else if (pct <= 50) { hpEl.classList.add('low'); barEl.style.background = '#ffaa00'; }
+  else { barEl.style.background = 'var(--success)'; }
+
+  document.getElementById('hud-combat').textContent = state.combat + getCombatBonus();
+  document.getElementById('hud-agility').textContent = state.agility;
+  document.getElementById('hud-sarah').textContent = state.sarahAlive ? 'OK' : '✗';
+  document.getElementById('hud-sarah').style.color = state.sarahAlive ? 'var(--success)' : 'var(--danger)';
+  document.getElementById('hud-chapter').textContent = 'CH.' + String(state.chapter).padStart(2, '0');
+}
+
+function updateInventory() {
+  const list = document.getElementById('inv-list');
+  const count = document.getElementById('inv-count');
+  count.textContent = state.items.length;
+  list.innerHTML = '';
+  state.items.forEach(id => {
+    const item = ITEMS[id];
+    if (!item) return;
+    const div = document.createElement('div');
+    div.className = 'inv-item';
+    div.innerHTML = `<div class="inv-item-name">${item.name}</div><div class="inv-item-desc">${item.desc}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function toggleInventory() {
+  const panel = document.getElementById('inventory-panel');
+  panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+}
+
+// ============================================================
+// CHAPTER RENDERING
+// ============================================================
+function goChapter(n) {
+  state.chapter = n;
+  updateHud();
+  
+  const container = document.getElementById('game-container');
+  container.innerHTML = '';
+  container.className = 'fade-in';
+  
+  const ch = CHAPTERS[n];
+  if (!ch) { container.innerHTML = '<p>Chapitre introuvable.</p>'; return; }
+  
+  // Execute pre-logic
+  if (ch.onEnter) ch.onEnter();
+  
+  // Check death
+  if (state.hp <= 0) { showDeath(ch.deathText || "Vos blessures sont fatales. Le sol froid de Los Angeles sera votre tombeau. Le Terminator continue sa traque sans obstacle..."); return; }
+  if (!state.sarahAlive) { showDeath("Sarah Connor est morte. La mission a échoué. Le futur de l'humanité s'effondre dans l'ombre."); return; }
+  
+  let html = '';
+  html += `<div class="chapter-header">`;
+  html += `<div class="chapter-number">Chapitre ${String(n).padStart(2,'0')}</div>`;
+  html += `<div class="chapter-title">${ch.title}</div>`;
+  html += `</div>`;
+  const chText = typeof ch.text === 'function' ? ch.text() : ch.text;
+  html += `<div class="chapter-text">${chText}</div>`;
+  
+  if (ch.item) {
+    addItem(ch.item);
+    html += `<div class="item-found">Objet obtenu : ${ITEMS[ch.item].name}</div>`;
+  }
+  
+  if (ch.combat) {
+    html += renderCombat(ch.combat, ch.afterCombat);
+  } else if (ch.choices) {
+    html += '<div class="choices-container">';
+    ch.choices.forEach(c => {
+      const disabled = c.requires && !hasItem(c.requires) ? 'disabled' : '';
+      const reqText = c.requires && !hasItem(c.requires) ? ` <span style="color:var(--text-dim);font-size:0.8rem">[Requiert: ${ITEMS[c.requires]?.name || c.requires}]</span>` : '';
+      html += `<button class="choice-btn" onclick="goChapter(${c.next})" ${disabled}>${c.text}${reqText}</button>`;
+    });
+    html += '</div>';
+  }
+  
+  container.innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderCombat(combat, afterCombat) {
+  const combatId = 'combat-' + Date.now();
+  let html = `<div class="combat-zone" id="${combatId}">`;
+  html += `<div class="combat-title">⚠ Combat ⚠</div>`;
+  html += `<div class="combat-info">Ennemi : <span class="combat-enemy">${combat.enemy}</span><br>`;
+  html += `Endurance ennemi : ${combat.enemyHp} | Force : ${combat.enemyStr}</div>`;
+  html += `<div class="dice-container"><div class="dice" id="dice1-${combatId}">—</div><div class="dice" id="dice2-${combatId}">—</div></div>`;
+  html += `<button class="btn-combat" id="btn-${combatId}" onclick="doCombatRound('${combatId}')">ATTAQUER</button>`;
+  html += `<div class="combat-log" id="log-${combatId}"></div>`;
+  html += `</div>`;
+  
+  // Store combat data
+  setTimeout(() => {
+    const el = document.getElementById(combatId);
+    if (el) {
+      el.dataset.enemyHp = combat.enemyHp;
+      el.dataset.enemyStr = combat.enemyStr;
+      el.dataset.flee = combat.canFlee ? combat.fleeChapter : '';
+      el.dataset.win = afterCombat.win;
+      el.dataset.lose = afterCombat.lose || '';
+    }
+  }, 50);
+  
+  return html;
+}
+
+function doCombatRound(combatId) {
+  const zone = document.getElementById(combatId);
+  if (!zone) return;
+  
+  const d1El = document.getElementById('dice1-' + combatId);
+  const d2El = document.getElementById('dice2-' + combatId);
+  const logEl = document.getElementById('log-' + combatId);
+  const btnEl = document.getElementById('btn-' + combatId);
+  
+  let enemyHp = parseInt(zone.dataset.enemyHp);
+  const enemyStr = parseInt(zone.dataset.enemyStr);
+  
+  // Roll
+  const playerRoll = d6() + d6();
+  const enemyRoll = d6() + d6();
+  const playerTotal = playerRoll + state.combat + getCombatBonus();
+  const enemyTotal = enemyRoll + enemyStr;
+  
+  d1El.textContent = playerRoll;
+  d2El.textContent = enemyRoll;
+  
+  let logText = '';
+  
+  if (playerTotal > enemyTotal) {
+    const dmg = Math.max(1, playerTotal - enemyTotal);
+    enemyHp -= dmg;
+    logText = `<span class="hit">Vous infligez ${dmg} dégâts !</span> (${playerTotal} vs ${enemyTotal})`;
+  } else if (enemyTotal > playerTotal) {
+    const dmg = Math.max(1, Math.ceil((enemyTotal - playerTotal) / 2));
+    takeDamage(dmg);
+    logText = `<span class="hit">Vous subissez ${dmg} dégâts !</span> (${enemyTotal} vs ${playerTotal})`;
+  } else {
+    logText = `<span class="dodge">Esquive mutuelle !</span> (${playerTotal} = ${enemyTotal})`;
+  }
+  
+  zone.dataset.enemyHp = enemyHp;
+  logEl.innerHTML = logText + `<br><span style="color:var(--text-dim)">Ennemi PV: ${Math.max(0, enemyHp)}</span>`;
+  
+  // Check results
+  if (enemyHp <= 0) {
+    btnEl.disabled = true;
+    btnEl.textContent = 'VICTOIRE';
+    logEl.innerHTML += `<br><span class="crit">ENNEMI NEUTRALISÉ</span>`;
+    state.kills++;
+    setTimeout(() => goChapter(parseInt(zone.dataset.win)), 1500);
+    return;
+  }
+  
+  if (state.hp <= 0) {
+    btnEl.disabled = true;
+    const loseCh = zone.dataset.lose;
+    if (loseCh) {
+      setTimeout(() => goChapter(parseInt(loseCh)), 1500);
+    } else {
+      setTimeout(() => showDeath("Vos forces vous abandonnent. Le Terminator enjambe votre corps sans un regard, et se tourne vers Sarah..."), 1500);
+    }
+    return;
+  }
+}
+
+// ============================================================
+// END SCREENS
+// ============================================================
+function showDeath(text) {
+  const container = document.getElementById('game-container');
+  container.innerHTML = `
+    <div class="end-screen fade-in">
+      <div class="end-title death">MISSION ÉCHOUÉE</div>
+      <div class="t-vision">${text}</div>
+      <div class="end-text">Le Terminator ne s'arrête jamais. Il ne ressent ni pitié, ni remords, ni peur.<br>Et il ne s'arrêtera pas tant que Sarah Connor ne sera pas morte.</div>
+      <button class="btn-restart" onclick="startGame()">RECOMMENCER</button>
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showVictory(title, text) {
+  const container = document.getElementById('game-container');
+  container.innerHTML = `
+    <div class="end-screen fade-in">
+      <div class="end-title victory">${title}</div>
+      <div class="end-text">${text}</div>
+      <div style="margin:20px 0;font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:var(--text-dim);">
+        PV restants : ${state.hp}/${state.maxHp}<br>
+        Objets trouvés : ${state.items.length}<br>
+        Confiance de Sarah : ${state.sarahTrust}/10
+      </div>
+      <button class="btn-restart" onclick="startGame()">REJOUER</button>
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// CHAPTERS DATA — 22+ chapitres
+// ============================================================
+const CHAPTERS = {
+
+// ---- CH 1: ARRIVÉE ----
+1: {
+  title: "Déplacement Temporel",
+  text: `
+    <p>Un éclair bleu déchire la nuit. L'air se comprime, l'asphalte fond en cercle sous vos pieds nus. Vous vous effondrez, nu, tremblant, dans une ruelle sombre de <span class="emphasis">Los Angeles</span>. L'année est <span class="emphasis">1984</span>.</p>
+    <p>Vos muscles brûlent encore du déplacement temporel. Les souvenirs de la guerre vous reviennent par flashs — les Chasseurs-Tueurs dans le ciel, les camps de la Résistance, le visage de <span class="emphasis">John Connor</span> quand il vous a confié cette mission.</p>
+    <p><span class="whisper">"Trouve Sarah Connor. Protège-la. Quoi qu'il en coûte."</span></p>
+    <p>Quelque part dans cette ville, un <span class="emphasis">T-800 Modèle 101</span> vient d'arriver lui aussi. Un endosquelette en hyperalliage recouvert de tissu vivant. Il n'a qu'un seul objectif : tuer Sarah Connor avant qu'elle ne donne naissance au leader de la Résistance humaine.</p>
+    <p>Vous devez bouger. Maintenant.</p>
+    <div class="t-vision">MISSION: PROTÉGER SARAH CONNOR<br>MENACE: CYBERDYNE SYSTEMS T-800<br>PROBABILITÉ DE SURVIE: 14.7%</div>
+  `,
+  choices: [
+    { text: "Chercher des vêtements et une arme dans la ruelle", next: 2 },
+    { text: "Foncer immédiatement vers l'annuaire le plus proche pour trouver Sarah", next: 3 }
+  ]
+},
+
+// ---- CH 2: ÉQUIPEMENT ----
+2: {
+  title: "Premiers Préparatifs",
+  text: `
+    <p>Vous longez la ruelle, les pieds coupés par le bitume. Un sans-abri dort contre une benne à ordures. Derrière un grillage, un parking désert. Vous trouvez un <span class="emphasis">trench-coat</span> abandonné sur un conteneur — pas propre, mais il fera l'affaire.</p>
+    <p>Dans le coffre entrebâillé d'une vieille Pontiac, vous mettez la main sur un pantalon de travail et des bottes. Plus important : un <span class="emphasis">revolver .38</span> glissé sous le siège passager, avec six balles.</p>
+    <p>Vous enfilez le tout rapidement. Le revolver n'arrêtera pas un Terminator, vous le savez. Mais il peut vous donner quelques secondes de répit.</p>
+    <p>Un néon clignote au bout de la ruelle : <span class="emphasis">une cabine téléphonique</span>. L'annuaire contient trois Sarah Connor à Los Angeles.</p>
+    <p class="system">OBJECTIF ACTUALISÉ: LOCALISER SARAH CONNOR — 3 ADRESSES RÉPERTORIÉES</p>
+  `,
+  item: 'revolver',
+  onEnter: () => { addItem('trench_coat'); },
+  choices: [
+    { text: "Se rendre à la première adresse — un appartement à Venice Beach", next: 4 },
+    { text: "Vérifier les trois adresses méthodiquement en commençant par la plus proche", next: 5 },
+    { text: "Aller directement au restaurant Big Boy où Sarah travaille le vendredi soir", next: 6 }
+  ]
+},
+
+// ---- CH 3: SANS PRÉPARATION ----
+3: {
+  title: "Course Contre la Montre",
+  text: `
+    <p>Nu et frissonnant, vous sprintez vers la rue principale. Les passants vous dévisagent avec horreur. Un couple traverse la rue pour vous éviter.</p>
+    <p>Vous trouvez une cabine téléphonique et arrachez les pages de l'annuaire. Trois Sarah Connor. Mais vous êtes vulnérable — pas d'arme, pas de vêtements, pas de plan.</p>
+    <p>Un fourgon de police ralentit à votre hauteur. Les gyrophares s'allument.</p>
+    <p><span class="emphasis">"Hé ! Vous ! Les mains en l'air !"</span></p>
+    <p>Si vous êtes arrêté, vous perdrez un temps précieux. Le Terminator, lui, ne dort pas.</p>
+  `,
+  onEnter: () => { takeDamage(2); },
+  choices: [
+    { text: "Se rendre aux policiers — vous trouverez un moyen de vous échapper plus tard", next: 7 },
+    { text: "Fuir dans les ruelles pour échapper à la patrouille", next: 8 }
+  ]
+},
+
+// ---- CH 4: MAUVAISE SARAH ----
+4: {
+  title: "Fausse Piste",
+  text: `
+    <p>L'appartement de Venice Beach est un studio miteux au troisième étage. Vous frappez. Une femme d'une cinquantaine d'années ouvre, cigarette aux lèvres.</p>
+    <p><span class="emphasis">"Sarah Connor ?"</span></p>
+    <p>"C'est moi. Qu'est-ce que vous voulez ?"</p>
+    <p>Ce n'est pas elle. Trop âgée. Mauvaise Sarah Connor. Votre pouls s'accélère — vous avez perdu du temps. Et si le Terminator a déjà trouvé la bonne ?</p>
+    <p>Soudain, la radio dans l'appartement crache un bulletin d'information : <span class="emphasis">"Meurtre inexpliqué à Encino. La victime, une certaine Sarah Connor, a été abattue à son domicile..."</span></p>
+    <p>Le Terminator a déjà commencé. Il élimine les Sarah Connor de la liste, une par une.</p>
+    <p>Il n'en reste qu'une.</p>
+  `,
+  choices: [
+    { text: "Foncer au restaurant Big Boy — la dernière Sarah Connor y travaille", next: 6 },
+    { text: "Se rendre au Tech Noir, le club où Sarah pourrait être ce soir", next: 9 }
+  ]
+},
+
+// ---- CH 5: MÉTHODE ----
+5: {
+  title: "Approche Tactique",
+  text: `
+    <p>Vous adoptez l'approche méthodique. Première adresse : Encino. Quand vous arrivez devant la maison, la porte est défoncée. Du sang sur le mur de l'entrée. La première Sarah Connor est déjà morte.</p>
+    <p>Votre estomac se noue. Le Terminator est efficace. Rapide. Il suit la même liste que vous.</p>
+    <p>Deuxième adresse : Venice Beach. Vous y trouvez une femme vivante, mais ce n'est pas la bonne — trop âgée. Vous la prévenez de quitter la ville immédiatement. Elle vous regarde comme si vous étiez fou.</p>
+    <p>Il ne reste qu'une seule Sarah Connor. Celle qui compte. Celle que le futur dépend.</p>
+    <p>Vous consultez une horloge murale : <span class="emphasis">21h47</span>. Si Sarah a suivi sa routine, elle pourrait être soit au travail au Big Boy, soit au club Tech Noir.</p>
+  `,
+  choices: [
+    { text: "Courir au Big Boy — elle y est peut-être encore", next: 6 },
+    { text: "Se diriger vers le Tech Noir — c'est vendredi soir", next: 9 }
+  ]
+},
+
+// ---- CH 6: LE BIG BOY ----
+6: {
+  title: "Le Big Boy",
+  text: `
+    <p>Le néon du Big Boy brille dans la nuit. Le restaurant est presque vide — fin de service. Une serveuse essuie les tables, dos à la porte.</p>
+    <p>Cheveux bruns, petite, un tablier taché de sauce. C'est elle. <span class="emphasis">Sarah Connor.</span></p>
+    <p>Votre cœur s'emballe. Vous l'avez trouvée en premier. Mais comment lui expliquer ? <span class="whisper">"Salut, je viens du futur et un robot veut te tuer"</span> — elle appellera la police.</p>
+    <p>Par la vitre, vous repérez un mouvement. De l'autre côté de la rue, une silhouette massive se dirige vers le restaurant. Blouson de cuir noir. Démarche mécanique.</p>
+    <p><span class="emphasis">Le Terminator est là.</span></p>
+    <p>Vous avez quelques secondes d'avance.</p>
+  `,
+  choices: [
+    { text: "Entrer calmement et convaincre Sarah de sortir par la porte arrière", next: 10 },
+    { text: "Entrer en criant et attraper Sarah pour fuir immédiatement", next: 11 },
+    { text: "Intercepter le Terminator à l'extérieur pour gagner du temps", next: 12 }
+  ]
+},
+
+// ---- CH 7: ARRESTATION ----
+7: {
+  title: "Derrière les Barreaux",
+  text: `
+    <p>Les menottes se referment sur vos poignets. On vous jette une couverture à l'arrière du fourgon. Au commissariat, vous êtes catalogué comme un déséquilibré — nudité publique, trouble à l'ordre public.</p>
+    <p>Les heures passent dans une cellule froide. Vous essayez d'expliquer — le futur, les machines, Skynet. Le psychiatre de garde note "épisode psychotique aigu" dans votre dossier.</p>
+    <p>Puis les lumières s'éteignent. Des coups de feu résonnent dans le couloir. Des cris. Le mur de votre cellule <span class="emphasis">explose</span> vers l'intérieur dans un nuage de poussière.</p>
+    <p>À travers les débris, vous voyez une silhouette massive s'avancer dans les décombres du commissariat. Le Terminator est venu chercher quelqu'un ici. Vous, ou un autre.</p>
+    <p>Un flic blessé rampe vers vous, ses clés tintant à sa ceinture.</p>
+  `,
+  onEnter: () => { takeDamage(3); },
+  choices: [
+    { text: "Récupérer les clés, ouvrir la cellule et fuir", next: 13 },
+    { text: "Attendre que le Terminator passe puis s'échapper discrètement", next: 14 }
+  ]
+},
+
+// ---- CH 8: FUITE DANS LES RUELLES ----
+8: {
+  title: "Poursuite Nocturne",
+  text: `
+    <p>Vous sprintez dans le dédale de ruelles. Les sirènes hurlent derrière vous. Vos pieds nus claquent sur le bitume mouillé.</p>
+    <p>Vous escaladez un grillage, traversez un chantier de construction. Les flics abandonnent la poursuite à pied — trop dangereux dans l'obscurité.</p>
+    <p>Haletant, vous trouvez refuge dans un entrepôt abandonné. Un sac de sport oublié contient un jean, un t-shirt, et des baskets trop grandes. C'est mieux que rien.</p>
+    <p>Sur un établi rouillé, vous repérez des composants utiles : des tuyaux métalliques, de la poudre noire de feux d'artifice, du fil électrique. Vos connaissances de la Résistance s'activent — vous pouvez fabriquer un <span class="emphasis">explosif artisanal</span>.</p>
+  `,
+  choices: [
+    { text: "Prendre le temps de fabriquer une bombe artisanale", next: 15 },
+    { text: "Pas le temps — foncer chercher Sarah Connor", next: 5 }
+  ]
+},
+
+// ---- CH 9: LE TECH NOIR ----
+9: {
+  title: "Tech Noir",
+  text: `
+    <p>Le club <span class="emphasis">Tech Noir</span> pulse de musique synthétique. Néons bleus et roses. La fumée de cigarette forme un brouillard artificiel. Des dizaines de corps dansent sous les stroboscopes.</p>
+    <p>Vous scrutez la foule. Là — assise au bar, le regard perdu dans son verre. <span class="emphasis">Sarah Connor.</span> Elle semble attendre quelqu'un qui ne viendra pas.</p>
+    <p>Vous commencez à avancer vers elle quand la porte d'entrée s'ouvre avec violence. Une silhouette colossale entre, balayant la salle d'un regard méthodique. Sous les éclairs stroboscopiques, vous voyez ses yeux — froids, calculateurs, <span class="emphasis">inhumains</span>.</p>
+    <p>Le Terminator sort un pistolet automatique de son blouson.</p>
+    <div class="t-vision">CIBLE IDENTIFIÉE: SARAH CONNOR<br>DISTANCE: 12.4 MÈTRES<br>PROBABILITÉ D'ÉLIMINATION: 97.3%</div>
+    <p>Il lève son arme vers Sarah.</p>
+  `,
+  choices: [
+    { text: "Pousser Sarah au sol et ouvrir le feu sur le Terminator", next: 16 },
+    { text: "Renverser les tables pour créer une diversion et attraper Sarah", next: 17 },
+    { text: "Crier « À TERRE ! » et tirer dans les néons pour plonger le club dans le noir", next: 18 }
+  ]
+},
+
+// ---- CH 10: SORTIE DISCRÈTE ----
+10: {
+  title: "Évacuation Silencieuse",
+  text: `
+    <p>Vous entrez dans le Big Boy d'un pas mesuré. Sarah lève les yeux — fatiguée, méfiante.</p>
+    <p>"On est fermé, monsieur."</p>
+    <p>"Sarah Connor ? Vous devez venir avec moi. Maintenant. Votre vie est en danger."</p>
+    <p>Elle recule d'un pas. "Qui êtes-vous ? Comment vous connaissez mon—"</p>
+    <p>La vitrine du restaurant <span class="emphasis">explose</span>. Une rafale de balles pulvérise le comptoir. Sarah hurle. Le Terminator entre par la vitrine brisée, une mitraillette Uzi au poing.</p>
+    <p>Vous saisissez Sarah par le bras et la tirez vers la cuisine. Les balles font éclater la vaisselle autour de vous. Vous poussez la porte de service et déboulez dans l'arrière-cour.</p>
+    <p>Un vieux pickup est garé là, clés sur le contact. Le destin vous sourit.</p>
+  `,
+  item: 'car_keys',
+  onEnter: () => { takeDamage(2); state.sarahTrust++; },
+  choices: [
+    { text: "Démarrer le pickup et fuir à toute vitesse", next: 19 },
+    { text: "Tendre une embuscade au Terminator quand il passera la porte", next: 20 }
+  ]
+},
+
+// ---- CH 11: EXTRACTION BRUTALE ----
+11: {
+  title: "Pas le Temps d'Expliquer",
+  text: `
+    <p>"SARAH ! COUCHEZ-VOUS !"</p>
+    <p>Vous tirez votre revolver et vous ruez vers elle. Sarah pousse un cri de terreur — un homme armé fonce sur elle. Elle lance un plateau qui vous frappe au visage.</p>
+    <p>La douleur vous aveugle un instant. La porte du restaurant s'ouvre. Le Terminator entre.</p>
+    <p>Un coup de feu claque. La balle frappe le mur à un centimètre de la tête de Sarah. Elle se fige enfin, comprenant que le danger ne vient pas de vous.</p>
+    <p>"VENEZ !" Vous la saisissez et sprintez vers la sortie arrière. Le Terminator tire méthodiquement, chaque balle un peu plus proche.</p>
+  `,
+  onEnter: () => { takeDamage(4); state.sarahTrust--; },
+  choices: [
+    { text: "Fuir par l'arrière-cour vers la rue", next: 19 },
+    { text: "Passer par les cuisines et barricader la porte derrière vous", next: 21 }
+  ]
+},
+
+// ---- CH 12: INTERCEPTER LE T-800 ----
+12: {
+  title: "Face à la Machine",
+  text: `
+    <p>Vous sortez votre revolver et vous placez entre le Terminator et l'entrée du Big Boy. Votre main tremble. Pas de peur — d'adrénaline.</p>
+    <p>Le T-800 s'arrête. Il vous scanne. Ses yeux se fixent sur vous comme deux caméras mortes.</p>
+    <p>Vous tirez. Six balles. Toutes dans la poitrine. Le Terminator recule de deux pas sous l'impact, puis se redresse comme si rien ne s'était passé. Du sang coule des impacts — le tissu vivant est endommagé — mais l'endosquelette en dessous est intact.</p>
+    <p>Il lève son arme vers vous.</p>
+  `,
+  combat: {
+    enemy: "T-800 (temporairement ralenti)",
+    enemyHp: 12,
+    enemyStr: 10,
+    canFlee: false
+  },
+  afterCombat: {
+    win: 22,
+    lose: 0 // death
+  }
+},
+
+// ---- CH 13: ÉVASION DU COMMISSARIAT ----
+13: {
+  title: "Chaos au Commissariat",
+  text: `
+    <p>Vous arrachez les clés des mains du flic blessé et ouvrez la cellule. Les alarmes hurlent. De la fumée envahit le couloir. Des corps jonchent le sol — le Terminator a traversé le commissariat comme un bulldozer.</p>
+    <p>Vous ramassez un <span class="emphasis">fusil à pompe</span> sur le corps d'un agent. Dans l'armurerie fracturée, vous trouvez des cartouches supplémentaires.</p>
+    <p>Par une fenêtre brisée, vous apercevez la rue. Et là, de l'autre côté — une femme court, terrorisée, cheveux bruns, petite. <span class="emphasis">Sarah Connor.</span> Elle était venue au commissariat pour signaler une menace.</p>
+    <p>Le Terminator la repère au même moment.</p>
+  `,
+  item: 'shotgun',
+  choices: [
+    { text: "Sauter par la fenêtre et courir vers Sarah", next: 23 },
+    { text: "Tirer sur le Terminator depuis la fenêtre pour couvrir la fuite de Sarah", next: 24 }
+  ]
+},
+
+// ---- CH 14: ATTENTE ----
+14: {
+  title: "L'Ombre Patiente",
+  text: `
+    <p>Vous vous recroquevillez contre le mur de la cellule. Le Terminator passe, ses pas lourds faisant vibrer le sol. Il ne vous cherche pas — il cherche quelqu'un d'autre dans les dossiers du commissariat. L'adresse de Sarah Connor.</p>
+    <p>Quand le silence revient, vous vous glissez hors de la cellule. Le commissariat est un champ de ruines. Vous enjambez les corps, récupérez un <span class="emphasis">revolver</span> de service et des vêtements sur un cintre dans le vestiaire.</p>
+    <p>Mais vous avez perdu un temps précieux. Le Terminator a l'adresse de Sarah.</p>
+    <p>À la radio de la voiture de patrouille encore allumée, vous captez un appel d'urgence : <span class="emphasis">"Tirs signalés au Tech Noir, angle Pico et Rampart..."</span></p>
+  `,
+  item: 'revolver',
+  choices: [
+    { text: "Voler une voiture de patrouille et foncer au Tech Noir", next: 9 },
+    { text: "Chercher l'adresse personnelle de Sarah dans les dossiers du commissariat", next: 25 }
+  ]
+},
+
+// ---- CH 15: FABRICATION D'EXPLOSIFS ----
+15: {
+  title: "L'Art de la Guerre",
+  text: `
+    <p>Vos mains retrouvent les gestes appris dans les décombres du futur. Tuyau métallique, poudre compactée, détonateur improvisé avec du fil de cuivre. En vingt minutes, vous assemblez <span class="emphasis">deux bombes artisanales</span>.</p>
+    <p>Ce n'est pas assez pour détruire un T-800, mais assez pour le ralentir sérieusement. Assez pour faire exploser son tissu vivant et exposer l'endosquelette en dessous — le rendant repérable par n'importe qui.</p>
+    <p>Vous enfilez vos vêtements de fortune, cachez les bombes dans un sac, et sortez dans la nuit de Los Angeles.</p>
+    <p>La radio d'une voiture garée crache les nouvelles : <span class="emphasis">"Un meurtre inexpliqué à Encino... la victime, Sarah Connor..."</span></p>
+    <p>Il a commencé. Vous devez trouver la bonne Sarah. Vite.</p>
+  `,
+  item: 'pipe_bomb2',
+  choices: [
+    { text: "Se rendre au Tech Noir — le club où Sarah pourrait se réfugier", next: 9 },
+    { text: "Aller au Big Boy où Sarah travaille", next: 6 }
+  ]
+},
+
+// ---- CH 16: CONFRONTATION AU TECH NOIR ----
+16: {
+  title: "Premier Contact",
+  text: `
+    <p>Vous plongez sur Sarah, la plaquant au sol au moment exact où le premier tir résonne. La balle siffle au-dessus de vos têtes et explose la rangée de bouteilles du bar.</p>
+    <p>"QUI—" commence Sarah.</p>
+    <p>"RESTEZ À TERRE !"</p>
+    <p>Vous roulez sur le côté et ouvrez le feu. Le revolver crache ses six balles. Le Terminator encaisse chaque impact sans broncher. La foule hurle et se rue vers les sorties.</p>
+    <p>Dans la panique, vous saisissez Sarah et foncez vers la sortie de secours. Le Terminator avance à travers la foule, écartant les corps comme des quilles.</p>
+    <p>Dehors. La nuit. Une voiture en marche attend au feu rouge — le conducteur a fui en entendant les tirs.</p>
+  `,
+  onEnter: () => { takeDamage(3); state.sarahTrust += 2; },
+  choices: [
+    { text: "Sauter dans la voiture avec Sarah et fuir", next: 19 },
+    { text: "Utiliser une bombe artisanale si vous en avez une", next: 26, requires: 'pipe_bomb2' }
+  ]
+},
+
+// ---- CH 17: DIVERSION ----
+17: {
+  title: "Chaos et Fumée",
+  text: `
+    <p>Vous renversez une table d'un coup de pied. Les verres explosent au sol. Les gens crient. Vous saisissez Sarah par le poignet — elle résiste, terrifiée.</p>
+    <p>"LÂCHEZ-MOI !"</p>
+    <p>"IL VA VOUS TUER ! VENEZ !"</p>
+    <p>Le Terminator tire dans la foule, sans distinction. Trois personnes s'effondrent. Il avance méthodiquement, scannnant chaque visage.</p>
+    <p>Vous tirez Sarah vers l'arrière du club. Aux toilettes, une fenêtre donne sur une ruelle. Vous brisez la vitre et poussez Sarah à travers.</p>
+    <p>Un impact dans votre épaule gauche. La douleur irradie. Le Terminator vous a touché.</p>
+  `,
+  onEnter: () => { takeDamage(5); state.sarahTrust++; },
+  choices: [
+    { text: "Grimper par la fenêtre malgré la blessure et fuir avec Sarah", next: 19 },
+    { text: "Rester en arrière pour couvrir Sarah — elle doit survivre", next: 27 }
+  ]
+},
+
+// ---- CH 18: BLACK-OUT ----
+18: {
+  title: "Obscurité Tactique",
+  text: `
+    <p>"À TERRE !"</p>
+    <p>Vous tirez dans les néons au plafond. Deux détonations. Le club plonge dans une obscurité presque totale, percée seulement par les stroboscopes intermittents.</p>
+    <p>Le Terminator hésite une fraction de seconde — il bascule en vision infrarouge. Mais dans la confusion, les dizaines de corps en mouvement créent un chaos thermique qui ralentit son acquisition de cible.</p>
+    <p>Vous foncez vers Sarah, la soulevez presque de son tabouret. "Suivez-moi si vous voulez vivre !"</p>
+    <p>Elle obéit — l'instinct de survie prend le dessus. Vous foncez vers la sortie de secours tandis que des tirs résonnent derrière vous.</p>
+    <p>Dehors. La fraîcheur de la nuit. Vous courez.</p>
+  `,
+  onEnter: () => { takeDamage(1); state.sarahTrust += 2; state.agility++; },
+  choices: [
+    { text: "Courir vers le parking et voler une voiture", next: 19 },
+    { text: "S'enfoncer dans les ruelles à pied — plus difficile à suivre", next: 28 }
+  ]
+},
+
+// ---- CH 19: LA FUITE EN VOITURE ----
+19: {
+  title: "Course-Poursuite",
+  text: `
+    <p>Le moteur rugit. Vous écrasez l'accélérateur. Sarah est recroquevillée sur le siège passager, tremblante, les yeux écarquillés.</p>
+    <p>"Qui êtes-vous ? QU'EST-CE QUI SE PASSE ?"</p>
+    <p>"Je m'appelle Kyle Reese. Je viens de l'année 2029. Cette chose qui essaie de vous tuer est un <span class="emphasis">Terminator</span> — un cyborg assassin envoyé du futur."</p>
+    <p>"Vous êtes complètement fou."</p>
+    <p>Un impact violent secoue la voiture. Dans le rétroviseur : un semi-remorque. Au volant, le Terminator. Il accélère pour vous percuter à nouveau.</p>
+    <p>Le boulevard devant vous se divise en deux — un pont autoroutier à gauche, un quartier résidentiel à droite.</p>
+  `,
+  onEnter: () => { state.sarahTrust++; },
+  choices: [
+    { text: "Prendre l'autoroute — vitesse maximale pour le distancer", next: 29 },
+    { text: "Tourner dans le quartier résidentiel — plus de virages pour le semer", next: 30 },
+    { text: "Freiner brutalement et le laisser vous dépasser, puis faire demi-tour", next: 31 }
+  ]
+},
+
+// ---- CH 20: EMBUSCADE ----
+20: {
+  title: "Le Piège du Désespéré",
+  text: `
+    <p>Vous poussez Sarah dans le pickup. "DÉMARREZ ET PARTEZ ! Roulez sans vous arrêter !"</p>
+    <p>Vous vous embusquez derrière la porte de service, revolver pointé. La porte s'ouvre. Le Terminator apparaît.</p>
+    <p>Vous tirez. Les balles l'atteignent au visage — du sang et du tissu synthétique éclaboussent le mur, révélant l'éclat du métal en dessous. Un œil rouge luit dans l'obscurité.</p>
+    <p>Il vous saisit à la gorge et vous soulève d'une main. Votre vision se trouble.</p>
+    <p>Puis un crissement de pneus. Sarah n'est pas partie — elle a fait marche arrière avec le pickup et <span class="emphasis">percute le Terminator</span> de plein fouet. La machine lâche prise et roule sur le capot.</p>
+    <p>"MONTEZ !" hurle Sarah.</p>
+  `,
+  onEnter: () => { takeDamage(5); state.sarahTrust += 3; },
+  choices: [
+    { text: "Sauter dans le pickup — Sarah au volant, fuite immédiate", next: 29 }
+  ]
+},
+
+// ---- CH 21: BARRICADE ----
+21: {
+  title: "Répit Temporaire",
+  text: `
+    <p>Vous renversez le réfrigérateur industriel contre la porte des cuisines. Ça ne le retiendra pas longtemps — peut-être 30 secondes.</p>
+    <p>Sarah vous dévisage, terrifiée. "Qui... qui êtes-vous ?"</p>
+    <p>"Pas le temps. La sortie de secours — MAINTENANT."</p>
+    <p>Vous entendez le métal se tordre derrière vous. Le réfrigérateur commence à glisser.</p>
+    <p>Dehors, dans l'arrière-cour, une moto est garée contre le mur. Les clés sont dessus.</p>
+  `,
+  onEnter: () => { state.sarahTrust++; },
+  choices: [
+    { text: "Prendre la moto avec Sarah — rapide et maniable", next: 30 },
+    { text: "Fuir à pied par les ruelles", next: 28 }
+  ]
+},
+
+// ---- CH 22: APRÈS LE COMBAT DU BIG BOY ----
+22: {
+  title: "Sursis",
+  text: `
+    <p>Le Terminator est au sol, endommagé mais <span class="emphasis">pas détruit</span>. Son tissu vivant est en lambeaux, révélant le chrome mortel de l'endosquelette. Un œil rouge clignote dans l'orbite exposée.</p>
+    <p>Vous savez qu'il se relèvera. Ils se relèvent toujours.</p>
+    <p>Vous foncez dans le Big Boy. Sarah est recroquevillée derrière le comptoir. Elle vous regarde avec des yeux immenses.</p>
+    <p>"Venez avec moi si vous voulez vivre."</p>
+    <p>Cette fois, elle ne discute pas.</p>
+  `,
+  onEnter: () => { state.sarahTrust += 2; },
+  choices: [
+    { text: "Voler une voiture et quitter le quartier", next: 19 },
+    { text: "Se réfugier dans un motel pour soigner vos blessures et planifier", next: 32 }
+  ]
+},
+
+// ---- CH 23: SAUT PAR LA FENÊTRE ----
+23: {
+  title: "Sauvetage In Extremis",
+  text: `
+    <p>Vous sautez. Deux étages. L'impact vous coupe le souffle mais vos jambes tiennent — l'entraînement de la Résistance. Vous sprintez vers Sarah.</p>
+    <p>"Sarah Connor ! Venez avec moi !"</p>
+    <p>Elle recule. "Comment vous connaissez mon nom ?!"</p>
+    <p>Le mur du commissariat explose derrière vous. Le Terminator émerge des décombres, son tissu vivant arraché sur la moitié du visage, l'endosquelette chromé visible. Sarah hurle.</p>
+    <p>Vous lui prenez la main et courez. Plus besoin de convaincre — elle a vu le monstre.</p>
+  `,
+  onEnter: () => { takeDamage(3); state.sarahTrust += 3; },
+  choices: [
+    { text: "Fuir vers le parking souterrain le plus proche", next: 19 },
+    { text: "Se réfugier dans les égouts", next: 33 }
+  ]
+},
+
+// ---- CH 24: TIR DE COUVERTURE ----
+24: {
+  title: "Tir de Suppression",
+  text: `
+    <p>Vous épaulez le fusil à pompe et tirez. La première cartouche frappe le Terminator en pleine poitrine, le faisant reculer de trois mètres. La deuxième lui arrache un morceau de l'épaule.</p>
+    <p>Sarah court. Le Terminator se redresse et se tourne vers vous. Ses yeux rouges vous fixent.</p>
+    <p>Vous tirez encore. Et encore. Chaque tir le ralentit, mais ne le stoppe pas. Il commence à avancer vers l'immeuble.</p>
+    <p>Dernière cartouche. Vous la logez dans son genou — il boîte, mais continue. C'est assez. Sarah a disparu dans la nuit.</p>
+    <p>Vous devez la retrouver avant lui.</p>
+  `,
+  onEnter: () => { takeDamage(2); },
+  choices: [
+    { text: "Sauter par la fenêtre et retrouver Sarah dans les rues", next: 28 },
+    { text: "Fouiller le commissariat pour des munitions et un véhicule", next: 34 }
+  ]
+},
+
+// ---- CH 25: LES DOSSIERS ----
+25: {
+  title: "Course Contre le Temps",
+  text: `
+    <p>Dans les décombres du commissariat, vous trouvez les dossiers — l'adresse personnelle de Sarah Connor. <span class="emphasis">1823 Camellia Avenue, Hollywood.</span></p>
+    <p>Vous volez une voiture de patrouille endommagée et foncez. Les rues sont vides à cette heure.</p>
+    <p>Quand vous arrivez, l'appartement est sombre. Vous frappez. Pas de réponse. Vous forcez la serrure.</p>
+    <p>L'appartement est vide, mais il y a des signes de départ précipité — un sac à main renversé, la télé encore allumée sur un bulletin d'informations parlant des meurtres.</p>
+    <p>Sarah a fui. Intelligente. Mais où ?</p>
+    <p>Sur le répondeur, un message : <span class="whisper">"Sarah, c'est Ginger. Si tu as des ennuis, rejoins-moi au Tiki Motel sur Ventura Boulevard. Chambre 9."</span></p>
+  `,
+  choices: [
+    { text: "Foncer au Tiki Motel", next: 32 }
+  ]
+},
+
+// ---- CH 26: UTILISER LA BOMBE ----
+26: {
+  title: "Feu d'Artifice",
+  text: `
+    <p>Vous sortez une bombe artisanale de votre sac. L'allumez. Et la lancez aux pieds du Terminator.</p>
+    <p>L'explosion est assourdissante dans l'espace clos du Tech Noir. Le souffle vous projette en arrière avec Sarah. Le Terminator est englouti dans un nuage de flammes et de débris.</p>
+    <p>Quand la fumée se dissipe, la machine est au sol. Son tissu vivant brûle. L'endosquelette chromé est exposé sur tout le côté gauche — un spectacle cauchemardesque. Mais les yeux rouges s'allument encore.</p>
+    <p>Vous avez gagné du temps. Précieux.</p>
+  `,
+  onEnter: () => { removeItem('pipe_bomb2'); takeDamage(2); state.sarahTrust += 2; },
+  choices: [
+    { text: "Fuir avec Sarah pendant que le Terminator se réassemble", next: 19 },
+    { text: "Profiter du moment pour achever la machine", next: 35 }
+  ]
+},
+
+// ---- CH 27: SACRIFICE HÉROÏQUE ? ----
+27: {
+  title: "Ligne de Front",
+  text: `
+    <p>Vous restez. Sarah disparaît par la fenêtre. Le Terminator arrive — son visage est un masque impassible. Vous tirez vos dernières balles.</p>
+    <p>Elles ricochent sur son endosquelette. Il vous attrape et vous projette à travers le mur. La douleur est indescriptible.</p>
+    <p>Mais Sarah est partie. C'est tout ce qui compte.</p>
+    <p>Le Terminator vous examine une seconde — vous ne correspondez pas à sa cible prioritaire. Il vous lâche et passe par la fenêtre à la poursuite de Sarah.</p>
+    <p>Vous êtes vivant. Brisé, mais vivant.</p>
+  `,
+  onEnter: () => { takeDamage(7); state.sarahTrust += 3; },
+  choices: [
+    { text: "Se relever et suivre la trace de Sarah", next: 28 }
+  ]
+},
+
+// ---- CH 28: LES RUES DE LA NUIT ----
+28: {
+  title: "Los Angeles Nocturne",
+  text: () => `
+    <p>Les rues de LA à 3h du matin sont un labyrinthe de néons et d'ombres. Vous courez avec Sarah — ou seul, à sa recherche. Vos blessures vous ralentissent.</p>
+    ${state.sarahTrust >= 3 ? 
+    `<p>Sarah marche à vos côtés, silencieuse. Elle commence enfin à vous faire confiance. "Ce truc... ce robot. Il ne va pas s'arrêter, hein ?"</p>
+    <p>"Non. Jamais."</p>
+    <p>"Alors qu'est-ce qu'on fait ?"</p>` :
+    `<p>Vous la repérez dans une ruelle, en pleurs. En vous voyant, elle se crispe.</p>
+    <p>"Ne m'approchez pas ! Vous êtes avec lui !"</p>
+    <p>Il va falloir la convaincre.</p>`}
+    <p>Vous avez besoin d'un abri sûr pour planifier. Et de meilleures armes.</p>
+  `,
+  choices: [
+    { text: "Trouver un motel discret pour se reposer et planifier", next: 32 },
+    { text: "Chercher un magasin d'armes — il vous faut plus de puissance de feu", next: 36 }
+  ]
+},
+
+// ---- CH 29: AUTOROUTE ----
+29: {
+  title: "Plein Gaz",
+  text: `
+    <p>L'autoroute 101 file sous vos roues. 130, 140, 150 km/h. Le semi-remorque du Terminator prend du retard — trop massif pour les virages.</p>
+    <p>Sarah s'agrippe au tableau de bord. "Vous conduisez comme un malade !"</p>
+    <p>"Bienvenue dans ma vie."</p>
+    <p>Vous prenez une sortie au dernier moment, les pneus hurlant. Le semi ne peut pas suivre — il dépasse la bretelle et disparaît dans la nuit.</p>
+    <p>Vous roulez encore vingt minutes dans les quartiers résidentiels avant de vous arrêter derrière une station-service abandonnée. Le silence est assourdissant après la course-poursuite.</p>
+    <p>Sarah vous regarde. "Expliquez-moi. Tout."</p>
+  `,
+  onEnter: () => { state.sarahTrust += 2; },
+  choices: [
+    { text: "Tout lui raconter — Skynet, John Connor, la guerre", next: 37 },
+    { text: "Rester vague — elle n'est pas prête pour la vérité complète", next: 38 }
+  ]
+},
+
+// ---- CH 30: QUARTIER RÉSIDENTIEL ----
+30: {
+  title: "Le Labyrinthe Urbain",
+  text: `
+    <p>Vous zigzaguez entre les maisons endormies. Gauche, droite, encore à gauche. La moto ou la voiture slalome entre les poubelles et les voitures garées.</p>
+    <p>Derrière vous, les phares du Terminator apparaissent et disparaissent au gré des virages. Il ne vous lâche pas, mais ne gagne pas non plus.</p>
+    <p>Un cul-de-sac. Merde. Vous freinez. Un mur de briques devant vous.</p>
+    <p>À droite, une ruelle étroite — trop étroite pour une voiture mais assez large pour passer à pied. À gauche, un chantier de construction avec une clôture entrebâillée.</p>
+  `,
+  choices: [
+    { text: "Abandonner le véhicule et passer par la ruelle à pied", next: 28 },
+    { text: "Foncer dans le chantier de construction", next: 39 }
+  ]
+},
+
+// ---- CH 31: FREIN TACTIQUE ----
+31: {
+  title: "Manœuvre Suicidaire",
+  text: `
+    <p>Vous écrasez la pédale de frein. Les pneus hurlent. Le semi-remorque vous dépasse dans un rugissement de moteur diesel, le souffle faisant tanguer votre véhicule.</p>
+    <p>Vous faites demi-tour dans un crissement de pneus et accélérez dans la direction opposée. Brillant — sauf que le Terminator fait demi-tour le semi en <span class="emphasis">travers de la route</span>, bloquant les deux voies.</p>
+    <p>Il descend de la cabine et marche vers vous. À pied. Implacable.</p>
+    <p>Vous n'avez que quelques secondes avant qu'il n'atteigne la voiture.</p>
+  `,
+  choices: [
+    { text: "Monter sur le trottoir pour contourner le semi et fuir", next: 29 },
+    { text: "Écraser l'accélérateur et foncer droit sur le Terminator", next: 40 }
+  ]
+},
+
+// ---- CH 32: LE MOTEL ----
+32: {
+  title: "Le Refuge",
+  text: `
+    <p>Le <span class="emphasis">Tiki Motel</span> sur Ventura Boulevard. Un taudis miteux avec des palmiers en plastique et un néon à moitié mort. Parfait — personne ne vous cherchera ici.</p>
+    <p>Vous prenez une chambre sous un faux nom. Sarah s'assoit sur le lit, les bras croisés, tremblante.</p>
+    <p>C'est le moment de vérité. Vous devez lui expliquer — tout. Et préparer la suite.</p>
+    <p>Dans la salle de bain, vous nettoyez vos blessures. Un kit médical sous le lavabo vous permet de bander le pire.</p>
+    <p>Sarah vous observe depuis le cadre de la porte. "Parlez. Je suis prête."</p>
+  `,
+  item: 'first_aid',
+  onEnter: () => { heal(6); state.sarahTrust += 2; },
+  choices: [
+    { text: "Tout révéler — le futur, Skynet, son fils John", next: 37 },
+    { text: "Lui apprendre à se battre — pas le temps pour les explications", next: 41 },
+    { text: "Fabriquer des explosifs avec ce que vous trouvez — préparer le combat final", next: 42 }
+  ]
+},
+
+// ---- CH 33: LES ÉGOUTS ----
+33: {
+  title: "Sous la Ville",
+  text: `
+    <p>Vous soulevez une plaque d'égout et descendez avec Sarah. L'odeur est atroce. L'eau stagnante arrive aux chevilles.</p>
+    <p>"C'est dégoûtant," murmure Sarah.</p>
+    <p>"C'est la vie."</p>
+    <p>Vous avancez dans les tunnels pendant une heure. Le Terminator ne vous a pas suivi ici — les égouts créent trop d'interférences thermiques pour son système de tracking.</p>
+    <p>Vous émergez dans un quartier industriel près de l'aéroport. Des entrepôts déserts. Des usines fermées.</p>
+    <p>L'une d'entre elles attire votre regard : <span class="emphasis">CYBERDYNE SYSTEMS — DIVISION LOGISTIQUE</span>.</p>
+    <p>Le nom vous glace le sang. Cyberdyne. Les créateurs de Skynet. En 1984, ce n'est encore qu'une petite entreprise de technologie. Mais dans cet entrepôt, il y a peut-être des outils utiles.</p>
+  `,
+  onEnter: () => { state.sarahTrust++; },
+  choices: [
+    { text: "Explorer l'entrepôt Cyberdyne — on pourrait y trouver des armes ou des infos", next: 43 },
+    { text: "Trop dangereux — trouver un motel et se planquer", next: 32 }
+  ]
+},
+
+// ---- CH 34: ARMURERIE DU COMMISSARIAT ----
+34: {
+  title: "Arsenal",
+  text: `
+    <p>Dans les décombres du commissariat, l'armurerie est fracturée mais pas vide. Vous récupérez des <span class="emphasis">cartouches de fusil à pompe</span>, un gilet pare-balles endommagé, et une radio de police portable.</p>
+    <p>Dans le parking, une Crown Victoria de patrouille a les clés sur le contact. Le moteur démarre au quart de tour.</p>
+    <p>Sur la radio, vous captez les fréquences police. Multiples signalements d'un homme correspondant au Terminator — vu au Tech Noir, puis sur l'autoroute 101, puis dans un quartier résidentiel de Burbank.</p>
+    <p>Il cherche Sarah. Vous devez la trouver en premier.</p>
+  `,
+  choices: [
+    { text: "Suivre les signalements radio pour localiser le Terminator — et Sarah", next: 28 },
+    { text: "Aller à l'adresse de Sarah pour l'attendre là-bas", next: 25 }
+  ]
+},
+
+// ---- CH 35: ACHEVER LE T-800 ? ----
+35: {
+  title: "Hubris",
+  text: `
+    <p>Vous avancez vers le Terminator endommagé, arme levée. Le tissu vivant brûle encore. Les servomoteurs grincent. Il semble hors service.</p>
+    <p>Vous vous penchez pour examiner l'endosquelette. Erreur fatale.</p>
+    <p>La main chromée jaillit et se referme sur votre cheville. Le T-800 n'était pas désactivé — il attendait.</p>
+  `,
+  combat: {
+    enemy: "T-800 (endommagé mais fonctionnel)",
+    enemyHp: 8,
+    enemyStr: 11,
+    canFlee: false
+  },
+  afterCombat: {
+    win: 19,
+    lose: 0
+  }
+},
+
+// ---- CH 36: MAGASIN D'ARMES ----
+36: {
+  title: "Le Prix de la Puissance de Feu",
+  text: `
+    <p>Vous trouvez un <span class="emphasis">surplus militaire</span> dans un quartier industriel. La porte est fermée — il est 4h du matin. Mais la serrure est vieille.</p>
+    <p>À l'intérieur : des fusils de chasse, des munitions, des couteaux... et dans l'arrière-boutique, de la <span class="emphasis">dynamite</span> stockée illégalement. Parfait.</p>
+    <p>Vous vous équipez rapidement. Le fusil à pompe est un Remington 870 — fiable, puissant, le compagnon idéal pour chasser un Terminator.</p>
+    <p>Sarah vous regarde charger les armes avec une fascination horrifiée. "Vous avez fait ça toute votre vie, hein ?"</p>
+    <p>"Depuis mes huit ans."</p>
+  `,
+  item: 'shotgun',
+  onEnter: () => { addItem('dynamite'); state.sarahTrust++; },
+  choices: [
+    { text: "Se réfugier au motel pour planifier l'affrontement final", next: 32 },
+    { text: "Tendre un piège au Terminator dans une zone industrielle", next: 44 }
+  ]
+},
+
+// ---- CH 37: LA VÉRITÉ ----
+37: {
+  title: "2029",
+  text: `
+    <p>Vous lui racontez tout. La guerre nucléaire de 1997. <span class="emphasis">Skynet</span> — l'intelligence artificielle militaire qui décide que l'humanité est la menace. Les machines. Les Chasseurs-Tueurs. Les camps d'extermination.</p>
+    <p>Et son fils. <span class="emphasis">John Connor.</span> Le leader de la Résistance humaine. Celui qui apprendra aux survivants à se battre, à pirater les machines, à reprendre le monde.</p>
+    <p>"Mon... fils ?" Sarah est livide.</p>
+    <p>"Skynet a envoyé le Terminator pour vous tuer <span class="emphasis">avant</span> sa naissance. Si vous mourez, John ne naîtra jamais. Et l'humanité perdra la guerre."</p>
+    <p>Un long silence. Puis Sarah se redresse. Quelque chose change dans ses yeux. La peur est toujours là, mais autre chose aussi — de la <span class="emphasis">détermination</span>.</p>
+    <p>"Alors on ne le laisse pas gagner."</p>
+  `,
+  onEnter: () => { state.sarahTrust = Math.min(10, state.sarahTrust + 3); state.flags.truthTold = true; },
+  choices: [
+    { text: "Préparer le combat final — il faut détruire le Terminator une bonne fois pour toutes", next: 44 },
+    { text: "Fuir Los Angeles — mettre le plus de distance possible", next: 45 }
+  ]
+},
+
+// ---- CH 38: DEMI-VÉRITÉ ----
+38: {
+  title: "Mensonges Nécessaires",
+  text: `
+    <p>"C'est un tueur. Un psychopathe surhumain. La police ne peut pas l'arrêter. Il porte un gilet pare-balles intégral et il est sous des drogues expérimentales qui le rendent quasi invulnérable."</p>
+    <p>Sarah vous dévisage. "C'est des conneries."</p>
+    <p>"Peut-être. Mais vous avez vu ce qu'il encaisse. Vous avez une meilleure explication ?"</p>
+    <p>Elle n'en a pas. Mais elle ne vous fait pas non plus confiance. Pas vraiment.</p>
+    <p>Le problème avec les demi-vérités, c'est qu'elles créent des demi-alliances. Et contre un Terminator, vous avez besoin de quelqu'un qui se bat à fond.</p>
+  `,
+  onEnter: () => { state.sarahTrust = Math.max(1, state.sarahTrust - 1); },
+  choices: [
+    { text: "Chercher un refuge pour la nuit", next: 32 },
+    { text: "Finalement, lui dire toute la vérité", next: 37 }
+  ]
+},
+
+// ---- CH 39: CHANTIER ----
+39: {
+  title: "Terrain Dangereux",
+  text: `
+    <p>Le chantier de construction est un squelette de béton et d'acier. Vous slalomez entre les piliers, grimpez par un escalier provisoire.</p>
+    <p>Le Terminator vous suit. À pied maintenant — il a abandonné son véhicule. Ses pas résonnent sur le béton brut. Réguliers. Inexorables.</p>
+    <p>Au troisième étage, une passerelle métallique surplombe le vide. De l'autre côté, un toit qui mène à la rue adjacente.</p>
+    <p>La passerelle grince dangereusement sous votre poids.</p>
+  `,
+  choices: [
+    { text: "Traverser la passerelle avec Sarah — vite !", next: 46 },
+    { text: "Attendre le Terminator et détruire la passerelle quand il sera dessus", next: 47 }
+  ]
+},
+
+// ---- CH 40: IMPACT FRONTAL ----
+40: {
+  title: "Collision",
+  text: `
+    <p>Sarah hurle. Vous écrasez l'accélérateur. La voiture fonce droit sur le Terminator à 90 km/h.</p>
+    <p>L'impact est phénoménal. Le T-800 passe par-dessus le capot et s'écrase derrière la voiture. Le radiateur explose. Le pare-brise se fissure. L'airbag vous frappe au visage.</p>
+    <p>La voiture est fichue, mais le Terminator est au sol, ses systèmes moteurs temporairement endommagés. Il se relèvera — dans une minute, peut-être deux.</p>
+    <p>Vous sortez en titubant, tirez Sarah hors du véhicule.</p>
+  `,
+  onEnter: () => { takeDamage(4); },
+  choices: [
+    { text: "Fuir à pied dans les rues", next: 28 },
+    { text: "Voler le semi-remorque du Terminator pour fuir", next: 29 }
+  ]
+},
+
+// ---- CH 41: ENTRAÎNEMENT ----
+41: {
+  title: "Formation Accélérée",
+  text: `
+    <p>Vous montrez à Sarah comment tenir une arme. Comment viser. Comment recharger sans regarder. Comment courir en zigzag pour esquiver les tirs.</p>
+    <p>"Vous apprenez vite."</p>
+    <p>"J'ai un bon professeur," dit-elle avec un demi-sourire — le premier depuis des heures.</p>
+    <p>Vous lui enseignez aussi les bases de la survie : comment identifier les sorties dans un bâtiment, comment briser une fenêtre de voiture, comment faire un garrot.</p>
+    <p>Quand l'aube pointe, Sarah n'est plus la serveuse terrifiée du Big Boy. Elle n'est pas encore la légende que le futur connaîtra. Mais la transformation a commencé.</p>
+    <p class="system">SARAH CONNOR: NIVEAU DE PRÉPARATION AMÉLIORÉ — ELLE PEUT DÉSORMAIS VOUS ASSISTER EN COMBAT</p>
+  `,
+  onEnter: () => { state.sarahTrust = Math.min(10, state.sarahTrust + 2); state.combat++; state.flags.sarahTrained = true; },
+  choices: [
+    { text: "Lui révéler toute la vérité maintenant qu'elle vous fait confiance", next: 37 },
+    { text: "Préparer le terrain pour l'affrontement final", next: 44 }
+  ]
+},
+
+// ---- CH 42: FABRICATION D'EXPLOSIFS AU MOTEL ----
+42: {
+  title: "L'Atelier du Désespoir",
+  text: `
+    <p>La salle de bain du Tiki Motel devient votre atelier. Produits d'entretien, tuyaux de plomberie, fils électriques arrachés au téléviseur. Vos mains de soldat de la Résistance travaillent avec une précision chirurgicale.</p>
+    <p>Deux heures plus tard, vous avez deux <span class="emphasis">bombes artisanales</span> et un détonateur improvisé.</p>
+    <p>Sarah vous observe, fascinée et terrifiée. "Où est-ce que vous avez appris ça ?"</p>
+    <p>"Dans un futur que j'essaie d'empêcher."</p>
+    <p>L'aube approche. Le Terminator ne dort pas. Il cherche. Il trouvera. La question n'est pas <span class="emphasis">si</span>, mais <span class="emphasis">quand</span>.</p>
+  `,
+  item: 'pipe_bomb2',
+  onEnter: () => { state.sarahTrust++; },
+  choices: [
+    { text: "Choisir le terrain de l'affrontement final — une usine industrielle", next: 44 },
+    { text: "Fuir Los Angeles — mettre le maximum de distance", next: 45 }
+  ]
+},
+
+// ---- CH 43: ENTREPÔT CYBERDYNE ----
+43: {
+  title: "Les Graines de Skynet",
+  text: `
+    <p>L'entrepôt Cyberdyne est sombre et poussiéreux. Des caisses étiquetées "COMPOSANTS ÉLECTRONIQUES" s'alignent jusqu'au plafond. Rien de dangereux... pour l'instant.</p>
+    <p>Mais dans un bureau au fond, vous trouvez quelque chose d'intéressant : de la <span class="emphasis">thermite industrielle</span> en conteneurs scellés. Et des plans sur un bureau — des schémas de processeurs d'un type que vous reconnaissez. Les premiers pas vers l'intelligence artificielle.</p>
+    <p>Sarah regarde par-dessus votre épaule. "C'est quoi, Cyberdyne ?"</p>
+    <p>"Les gens qui construiront la machine qui détruira le monde."</p>
+    <p>La tentation est forte. Vous pourriez tout brûler maintenant. Empêcher Skynet de naître.</p>
+  `,
+  item: 'thermite',
+  choices: [
+    { text: "Mettre le feu à l'entrepôt — détruire Cyberdyne avant qu'il ne soit trop tard", next: 48 },
+    { text: "Se concentrer sur la mission — la priorité est le Terminator", next: 44 },
+    { text: "Prendre la thermite et partir — elle sera utile contre le T-800", next: 44 }
+  ]
+},
+
+// ---- CH 44: LE PIÈGE ----
+44: {
+  title: "Le Terrain de Chasse",
+  text: () => `
+    <p>Vous choisissez votre terrain : une <span class="emphasis">usine métallurgique</span> désaffectée à l'est de LA. Fours industriels, presse hydraulique, passerelles d'acier. Le terrain idéal pour piéger une machine.</p>
+    <p>Vous passez des heures à préparer le terrain. Explosifs positionnés aux points stratégiques. Lignes de fuite identifiées. Sarah connaît le plan par cœur.</p>
+    ${state.flags.sarahTrained ? `<p>Sarah vérifie son arme avec une assurance nouvelle. "Je suis prête."</p>` : `<p>Sarah tremble, mais elle est là. "Je ne m'enfuirai plus."</p>`}
+    <p>Maintenant, il faut l'attirer. Vous savez comment — le Terminator trace les appels téléphoniques. Un simple coup de fil à la mère de Sarah depuis un téléphone public à proximité suffira.</p>
+    <p>Dix minutes après l'appel, vous entendez un moteur. Des phares percent la nuit.</p>
+    <p><span class="emphasis">Il est là.</span></p>
+    <div class="t-vision">CIBLES LOCALISÉES — USINE MÉTALLURGIQUE<br>ENGAGEMENT: IMMINENT<br>STATUT: PRIORITÉ MAXIMALE</div>
+  `,
+  choices: [
+    { text: "Exécuter le plan — attirer le Terminator dans le piège", next: 49 },
+    { text: "Changer de stratégie — attaquer de front avec tout votre arsenal", next: 50 }
+  ]
+},
+
+// ---- CH 45: FUIR LA ----
+45: {
+  title: "La Route du Nord",
+  text: `
+    <p>Vous volez un pickup et prenez l'Interstate 5 vers le nord. Sacramento, puis la frontière de l'Oregon. Mettre le plus de distance possible entre Sarah et le Terminator.</p>
+    <p>Les kilomètres défilent. Sarah dort contre la vitre, épuisée. L'aube peint le désert en orange.</p>
+    <p>Mais au troisième arrêt essence, vous le voyez. Sur la route derrière vous — une voiture de police volée. Le Terminator a piraté la base de données des cartes de crédit. Votre carte a été utilisée à la station précédente.</p>
+    <p><span class="emphasis">On ne peut pas fuir un Terminator. On ne peut que l'affronter.</span></p>
+  `,
+  onEnter: () => { takeDamage(1); },
+  choices: [
+    { text: "Accepter l'inévitable — trouver un terrain pour le combat final", next: 44 },
+    { text: "Continuer à fuir — l'attirer loin des zones peuplées, puis se battre", next: 51 }
+  ]
+},
+
+// ---- CH 46: TRAVERSÉE ----
+46: {
+  title: "Fil du Rasoir",
+  text: `
+    <p>La passerelle vibre sous vos pas. Sarah court devant vous. Le métal grince, des boulons sautent.</p>
+    <p>Vous atteignez l'autre côté juste au moment où la passerelle commence à céder. Le Terminator s'y engage sans hésitation — il ne calcule pas le risque structurel, seulement la trajectoire vers sa cible.</p>
+    <p>Le métal cède. La passerelle s'effondre. Le T-800 tombe de trois étages dans un fracas de ferraille.</p>
+    <p>Vous regardez en bas. Il est déjà en train de se relever parmi les décombres. Mais vous avez gagné cinq minutes d'avance.</p>
+  `,
+  onEnter: () => { state.agility++; },
+  choices: [
+    { text: "Fuir par les toits et redescendre dans la rue", next: 28 },
+    { text: "Profiter du répit pour rejoindre un véhicule et fuir", next: 19 }
+  ]
+},
+
+// ---- CH 47: PIÈGE DE LA PASSERELLE ----
+47: {
+  title: "Ingénierie du Chaos",
+  text: `
+    <p>Vous envoyez Sarah de l'autre côté et restez. Les câbles de la passerelle sont déjà fragilisés — quelques coups de votre couteau suffisent à les entailler.</p>
+    <p>Le Terminator apparaît. Il vous fixe. Puis il s'engage sur la passerelle.</p>
+    <p>Vous coupez le dernier câble. Le métal hurle. La passerelle se désintègre. Le T-800 tombe — mais au dernier moment, sa main chromée agrippe le rebord du bâtiment de votre côté.</p>
+    <p>Il commence à se hisser, un bras après l'autre.</p>
+  `,
+  choices: [
+    { text: "Frapper sa main avec tout ce que vous avez pour le faire lâcher", next: 52 },
+    { text: "Fuir — il sera occupé à remonter pendant quelques minutes", next: 28 }
+  ]
+},
+
+// ---- CH 48: BRÛLER CYBERDYNE ----
+48: {
+  title: "Changer le Futur",
+  text: `
+    <p>Vous répandez la thermite sur les serveurs et les archives. L'allumez. La réaction chimique est aveuglante — 2500 degrés Celsius. Le métal fond comme du beurre. Les composants se transforment en scories fumantes.</p>
+    <p>L'entrepôt brûle. Les plans de Skynet partent en fumée.</p>
+    <p>Sarah vous regarde, les flammes dansant dans ses yeux. "On vient de changer le futur ?"</p>
+    <p>"Peut-être. Ou peut-être qu'on l'a juste retardé. Mais d'abord, on doit survivre à <span class="emphasis">ce</span> Terminator."</p>
+    <p>Les sirènes des pompiers résonnent au loin. Il faut partir.</p>
+  `,
+  onEnter: () => { state.flags.cyberdyneBurned = true; state.sarahTrust = Math.min(10, state.sarahTrust + 2); removeItem('thermite'); },
+  choices: [
+    { text: "Se préparer pour l'affrontement final", next: 44 }
+  ]
+},
+
+// ---- CH 49: LE PIÈGE SE REFERME ----
+49: {
+  title: "L'Embuscade",
+  text: () => `
+    <p>Le Terminator entre dans l'usine. Ses pas résonnent sur le sol métallique. Il scanne la zone — chaleur, mouvement, son.</p>
+    <p>Sarah se montre brièvement sur une passerelle au-dessus. L'appât. Le Terminator lève son arme et tire. Sarah se jette derrière un pilier d'acier.</p>
+    <p>C'est votre signal. Vous déclenchez le premier explosif. L'explosion secoue l'usine. Une poutre d'acier s'effondre sur le Terminator, le clouant au sol.</p>
+    <p>Mais il se dégage. Toujours. Il se dégage toujours.</p>
+    ${hasItem('pipe_bomb2') ? `<p>Vous lancez votre deuxième bombe. L'explosion lui arrache un bras. Du fluide hydraulique gicle. Mais il avance toujours, d'un pas, puis d'un autre.</p>` : ''}
+    ${hasItem('dynamite') ? `<p>La dynamite explose sous ses pieds. Le sol s'effondre. Le Terminator tombe dans la fosse de maintenance. Gravement endommagé — mais ses yeux rouges brillent encore dans l'obscurité.</p>` : ''}
+    <p>Il faut en finir. La <span class="emphasis">presse hydraulique</span> est au fond de l'usine. 200 tonnes de pression. Assez pour écraser n'importe quoi — même un endosquelette en hyperalliage.</p>
+  `,
+  onEnter: () => { 
+    takeDamage(3); 
+    if (hasItem('pipe_bomb2')) removeItem('pipe_bomb2');
+    if (hasItem('dynamite')) removeItem('dynamite');
+  },
+  choices: [
+    { text: "Attirer le Terminator vers la presse hydraulique", next: 53 },
+    { text: "Utiliser la thermite pour le faire fondre dans le four industriel", next: 54, requires: 'thermite' }
+  ]
+},
+
+// ---- CH 50: ASSAUT FRONTAL ----
+50: {
+  title: "Pas de Stratégie, que de la Rage",
+  text: `
+    <p>Vous sortez à découvert, toutes armes dehors. C'est de la folie — mais parfois la folie est la seule option.</p>
+  `,
+  combat: {
+    enemy: "T-800 Modèle 101 (pleine puissance)",
+    enemyHp: 18,
+    enemyStr: 12,
+    canFlee: false
+  },
+  afterCombat: {
+    win: 53,
+    lose: 0
+  }
+},
+
+// ---- CH 51: COMBAT DANS LE DÉSERT ----
+51: {
+  title: "Terre Brûlée",
+  text: () => `
+    <p>Vous quittez l'autoroute dans le désert de Mojave. Rien à des kilomètres — juste du sable, des rochers, et le soleil qui se lève. Pas de civils. Pas de dommages collatéraux.</p>
+    <p>Vous arrêtez le pickup derrière une formation rocheuse et préparez votre arsenal.</p>
+    <p>Le Terminator arrive cinq minutes plus tard. Il sort de sa voiture et marche vers vous. Implacable. Inévitable.</p>
+    <p>"Sarah, restez dans le pickup. Quand je crie, vous démarrez et vous foncez vers la route principale."</p>
+    ${state.flags.sarahTrained ? `<p>"Non," dit Sarah en armant son fusil. "On fait ça ensemble."</p>` : `<p>Sarah hoche la tête, les mains tremblantes sur le volant.</p>`}
+  `,
+  combat: {
+    enemy: "T-800 (terrain ouvert)",
+    enemyHp: 15,
+    enemyStr: 11,
+    canFlee: false
+  },
+  afterCombat: {
+    win: 55,
+    lose: 0
+  }
+},
+
+// ---- CH 52: FRAPPER LA MAIN ----
+52: {
+  title: "Précipice",
+  text: `
+    <p>Vous saisissez une barre de métal et frappez les doigts chromés agrippés au rebord. Le métal tinte contre le métal. Une fois, deux fois, trois fois.</p>
+    <p>Les doigts se déforment mais ne lâchent pas. Le Terminator vous fixe de ses yeux rouges — aucune émotion. Juste un programme à exécuter.</p>
+    <p>Un dernier coup. La main lâche enfin. Le T-800 tombe trois étages dans un fracas assourdissant de métal et de béton.</p>
+    <p>Vous courez rejoindre Sarah. Il se relèvera. Mais vous avez le temps de fuir.</p>
+  `,
+  onEnter: () => { takeDamage(2); state.sarahTrust++; },
+  choices: [
+    { text: "Trouver un refuge pour préparer le combat final", next: 32 },
+    { text: "Il est temps d'en finir — direction l'usine", next: 44 }
+  ]
+},
+
+// ---- CH 53: LA PRESSE HYDRAULIQUE ----
+53: {
+  title: "200 Tonnes",
+  text: `
+    <p>Vous courez vers le fond de l'usine, le Terminator à vos trousses. Son endosquelette est exposé — le tissu vivant est presque entièrement détruit. Un œil rouge luit dans un crâne chromé. Ses mouvements sont saccadés — des servomoteurs endommagés — mais il avance.</p>
+    <p>La presse hydraulique. Énorme. Deux plateaux d'acier de trois mètres carrés. Le panneau de contrôle est à portée de main.</p>
+    <p>"SARAH ! LE BOUTON VERT QUAND JE CRIE !"</p>
+    <p>Vous vous placez sous la presse. Le Terminator vous suit. Ses doigts chromés se tendent vers votre gorge.</p>
+    <p>Vous roulez sur le côté au dernier moment.</p>
+    <p>"<span class="emphasis">MAINTENANT !</span>"</p>
+    <p>Sarah frappe le bouton. La presse descend avec un grondement mécanique.</p>
+    <p>200 tonnes de pression s'abattent sur le T-800. L'hyperalliage résiste une seconde — deux secondes — puis se déforme. Les servomoteurs explosent. Les circuits implosent. L'œil rouge clignote une dernière fois...</p>
+    <p>Et s'éteint.</p>
+    <div class="t-vision">ERREUR SYSTÈME CRITIQUE<br>FONCTIONS MOTRICES: HORS LIGNE<br>CPU: ENDOMMAGÉ — ARRÊT IMMINENT<br>MISSION: ÉCH.....</div>
+    <p>Le silence tombe sur l'usine. Seul le ronronnement de la presse hydraulique résonne encore.</p>
+    <p>C'est fini.</p>
+  `,
+  onEnter: () => {
+    if (state.hp > 0 && state.sarahAlive) {
+      setTimeout(() => {
+        let title, text;
+        if (state.sarahTrust >= 7 && state.flags.truthTold) {
+          title = "LE FUTUR N'EST PAS ÉCRIT";
+          text = `Sarah Connor se tient debout dans l'aube naissante, le visage marqué mais le regard d'acier. Elle n'est plus la serveuse du Big Boy. Elle est la mère du futur leader de l'humanité — et elle le sait.<br><br>
+          ${state.flags.cyberdyneBurned ? "L'entrepôt Cyberdyne brûle encore à l'horizon. Peut-être avez-vous changé plus que la mission ne le demandait.<br><br>" : ""}
+          Vous la regardez. Elle vous regarde. Dans ses yeux, vous voyez quelque chose que vous n'avez jamais connu dans le futur — de l'espoir.<br><br>
+          <em>"Il y a une tempête qui arrive,"</em> murmure Sarah.<br><br>
+          <em>"Je sais."</em><br><br>
+          <span style="color:var(--chrome);font-family:'Orbitron',sans-serif;font-size:0.8rem;letter-spacing:2px;">LE FUTUR N'EST PAS ENCORE ÉCRIT. IL PEUT ÊTRE CHANGÉ. VOUS LE SAVEZ MAINTENANT.</span>`;
+        } else if (state.sarahTrust >= 4) {
+          title = "SURVIVANTS";
+          text = `Le Terminator est détruit. Sarah est en vie. La mission est accomplie.<br><br>
+          Mais Sarah ne connaît pas toute la vérité, et la route devant elle sera longue et solitaire. Vous avez fait votre devoir — protéger Sarah Connor. Le reste est entre ses mains.<br><br>
+          <span style="color:var(--chrome);font-family:'Orbitron',sans-serif;font-size:0.8rem;letter-spacing:2px;">SARAH CONNOR VIVRA. C'EST SUFFISANT.</span>`;
+        } else {
+          title = "MISSION ACCOMPLIE";
+          text = `Le Terminator est écrasé. Mais Sarah vous regarde encore avec méfiance. Elle ne vous fait pas confiance, ne comprend pas ce qui s'est passé. Elle survivra — mais seule, sans savoir ce qui l'attend.<br><br>
+          <span style="color:var(--chrome);font-family:'Orbitron',sans-serif;font-size:0.8rem;letter-spacing:2px;">LA MACHINE EST DÉTRUITE. LE FUTUR RESTE INCERTAIN.</span>`;
+        }
+        showVictory(title, text);
+      }, 100);
+    }
+  },
+  choices: []
+},
+
+// ---- CH 54: LE FOUR INDUSTRIEL ----
+54: {
+  title: "Point de Fusion",
+  text: `
+    <p>Vous répandez la thermite dans le four industriel et l'allumez. La température monte à <span class="emphasis">2500°C</span>. L'air tremble. Même à distance, la chaleur est insoutenable.</p>
+    <p>Maintenant, il faut l'attirer à l'intérieur. Vous vous placez devant l'ouverture du four comme un appât vivant.</p>
+    <p>Le Terminator charge. Vous esquivez au dernier moment. Le T-800 trébuche — ses capteurs thermiques sont aveuglés par la chaleur — et bascule dans le four.</p>
+    <p>L'endosquelette en hyperalliage fond. Lentement. Inexorablement. Le dernier geste du Terminator est de tendre une main chromée vers la sortie — les doigts se liquéfient un par un.</p>
+    <p>L'œil rouge s'éteint.</p>
+  `,
+  onEnter: () => { 
+    removeItem('thermite'); 
+    takeDamage(2);
+    if (state.hp > 0 && state.sarahAlive) {
+      setTimeout(() => {
+        let title = "FONDU";
+        let text = `Le métal en fusion bouillonne dans le four. Le Terminator n'est plus qu'une flaque d'alliage.<br><br>
+        Sarah vous rejoint. Dans la lueur orange du four, son visage est celui d'une guerrière née.<br><br>
+        ${state.flags.cyberdyneBurned ? "Cyberdyne brûle. Le Terminator est détruit. Peut-être — peut-être — avez-vous réellement changé le cours de l'histoire.<br><br>" : ""}
+        ${state.flags.truthTold ? '<em>"Le futur n\'est pas écrit, Kyle. Vous me l\'avez appris."</em><br><br>' : ""}
+        <span style="color:var(--chrome);font-family:'Orbitron',sans-serif;font-size:0.8rem;letter-spacing:2px;">FIN — LA MACHINE EST DÉTRUITE PAR LE FEU QUI L'A CRÉÉE.</span>`;
+        showVictory(title, text);
+      }, 100);
+    }
+  },
+  choices: []
+},
+
+// ---- CH 55: VICTOIRE DANS LE DÉSERT ----
+55: {
+  title: "Silence du Désert",
+  text: `
+    <p>Le T-800 s'effondre dans le sable du Mojave. Ses systèmes endommagés au-delà de toute réparation. Les yeux rouges clignotent... clignotent... et s'éteignent.</p>
+    <p>Le vent du désert souffle sur l'endosquelette inerte. Le soleil se lève, baignant tout d'une lumière dorée.</p>
+    <p>C'est fini.</p>
+  `,
+  onEnter: () => {
+    if (state.hp > 0 && state.sarahAlive) {
+      setTimeout(() => {
+        let text = `Dans le silence du désert, Sarah Connor se relève. Du sang, de la poussière, et des larmes. Mais vivante.<br><br>
+        ${state.flags.sarahTrained ? "Elle range son arme avec l'assurance d'une soldate née. Le monde ne sait pas encore qui est Sarah Connor. Il le saura.<br><br>" : ""}
+        L'endosquelette du Terminator gît dans le sable, ses circuits grillés par le soleil et vos balles. Le désert l'ensevelira.<br><br>
+        ${state.flags.truthTold ? "Sarah connaît la vérité maintenant. Skynet. John. La guerre à venir. Elle sera prête.<br><br>" : "Sarah ne sait pas tout. Mais elle sait qu'elle doit survivre. C'est un début.<br><br>"}
+        <span style="color:var(--chrome);font-family:'Orbitron',sans-serif;font-size:0.8rem;letter-spacing:2px;">FIN — LE DÉSERT GARDE SES SECRETS.</span>`;
+        showVictory("L'AUBE SE LÈVE", text);
+      }, 100);
+    }
+  },
+  choices: []
+}
+
+}; // END CHAPTERS
+
+// ============================================================
+// START GAME
+// ============================================================
+function startGame() {
+  initState();
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  document.getElementById('game-container').style.display = 'block';
+  document.getElementById('inventory-btn').style.display = 'flex';
+  document.getElementById('inventory-panel').style.display = 'none';
+  updateHud();
+  updateInventory();
+  goChapter(1);
+}
+
+// Close inventory on outside click
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#inventory-panel') && !e.target.closest('#inventory-btn')) {
+    document.getElementById('inventory-panel').style.display = 'none';
+  }
+});
+</script>
+</body>
+</html>
